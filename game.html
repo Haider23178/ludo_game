@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ludo Arena | Play</title>
+<link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/game.css">
+</head>
+<body class="game-body">
+  <main class="mobile-game">
+    <header class="arena-top">
+      <a href="dashboard.html" class="mini-brand">LA <b>LUDO ARENA</b></a>
+      <div class="wallet-mini"><span>🪙</span><b id="coinBalance">10K</b><span class="gem">💎</span><b>100</b></div>
+      <button class="settings-btn" aria-label="Settings">⚙</button>
+    </header>
+    <div class="match-toolbar">
+      <span class="online-tag"><i></i> LOCAL MATCH</span>
+      <label for="playerCount">PLAYERS</label>
+      <select id="playerCount"><option value="2">2</option><option value="3">3</option><option value="4" selected>4</option></select>
+      <button id="newGameBtn" class="reset-btn" title="New game">↻</button>
+    </div>
+    <section class="seat-row top-seats" id="seatTop"></section>
+    <section class="board-wrap"><div id="ludoBoard" class="ludo-board" aria-label="Ludo board"></div></section>
+    <section class="bottom-zone">
+      <button id="rollBtn" class="dice-button" aria-label="Roll dice"><span id="diceFace">⚄</span></button>
+      <section class="seat-row bottom-seats" id="seatBottom"></section>
+    </section>
+    <div class="turn-clock"><div class="clock-copy"><span>TURN TIMER</span><b><span id="timerValue">10</span>s</b></div><div class="clock-track"><span id="timerBar"></span></div><small id="takeoverLabel">10 seconds per turn · Arena Bot takeover if time expires</small></div>
+    <div class="status-strip"><span id="turnDot" class="turn-dot red"></span><b id="turnName">Ruby</b><span id="turnStatus">Roll the dice</span><span id="diceHint">TAP DICE</span></div>
+    <p id="gameMessage" class="game-message" aria-live="polite">Ruby's turn. Roll the dice!</p>
+    <div class="sr-only"><span id="playerCountLabel"></span><div id="playerList"></div></div>
+  </main>
+  <script src="js/game.js"></script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Home | Ludo Arena</title>
+  <link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body class="lobby-body">
+  <div class="blue-shell">
+    <header class="blue-topbar">
+      <a class="brand" href="dashboard.html"><span class="brand-mark">LA</span><span>LUDO <b>ARENA</b><small>PLAY • COMPETE • WIN</small></span></a>
+      <div class="top-wallet"><span>🪙 <b id="coinBalance">250</b></span><span>💎 <b>100</b></span><button id="addCoinsBtn" aria-label="Rewards">+</button></div>
+      <div class="top-user"><div class="avatar-small">♟</div><div><b id="welcomeName">Player</b><small>ONLINE PLAYER</small></div><button id="logoutBtn" class="logout-mini">↪</button></div>
+    </header>
+    <main class="blue-main">
+      <section class="hero-blue">
+        <div class="hero-text"><span class="blue-kicker">WELCOME TO YOUR ARENA</span><h1>Ready to make<br><b>your next move?</b></h1><p>Challenge friends, play against the computer, and climb the leaderboard.</p><a href="#playModes" class="primary-blue">LET'S PLAY <span>➜</span></a></div>
+        <div class="hero-dice" aria-hidden="true"><div class="glow-ring"></div><div class="big-dice">⚄</div><i class="float-token token-a"></i><i class="float-token token-b"></i><i class="float-token token-c"></i></div>
+      </section>
+      <section class="section-title" id="playModes"><div><span class="blue-kicker">CHOOSE YOUR GAME</span><h2>Game modes</h2></div><span class="online-count"><i></i> ARENA READY</span></section>
+      <section class="blue-mode-grid">
+        <article class="blue-mode-card featured"><div class="mode-symbol">⚡</div><span class="mode-label">INSTANT MATCH</span><h3>Play vs Computer</h3><p>Practice your strategy with the Arena Bot. Great for a quick game.</p><a class="mode-action" href="game.html?mode=computer">PLAY NOW <b>➜</b></a></article>
+        <article class="blue-mode-card"><div class="mode-symbol">👥</div><span class="mode-label">FRIENDS & FAMILY</span><h3>Local Play</h3><p>Play together on this device with 2, 3, or 4 players.</p><a class="mode-action" href="game.html?mode=local">START GAME <b>➜</b></a></article>
+        <article class="blue-mode-card"><div class="mode-symbol">🌐</div><span class="mode-label">ONLINE ARENA</span><h3>Play Online</h3><p>Online matchmaking and private rooms are coming in the server stage.</p><button class="mode-action disabled" type="button" id="onlineInfoBtn">COMING SOON <b>✦</b></button></article>
+      </section>
+      <section class="blue-lower-grid">
+        <article class="blue-panel setup-panel"><div class="panel-title"><div><span class="blue-kicker">MATCH SETTINGS</span><h2>Choose players</h2></div><span class="panel-icon">🎮</span></div><div class="player-picks"><button class="player-pick" data-players="2"><b>02</b><span>PLAYERS</span><small>DUEL</small></button><button class="player-pick" data-players="3"><b>03</b><span>PLAYERS</span><small>TRIO</small></button><button class="player-pick selected" data-players="4"><b>04</b><span>PLAYERS</span><small>CLASSIC</small></button></div><p id="setupHint" class="blue-hint">4-player classic game selected.</p></article>
+        <article class="blue-panel profile-panel"><div class="panel-title"><div><span class="blue-kicker">PLAYER CARD</span><h2>My profile</h2></div><a href="#profileStats" class="text-link">VIEW</a></div><div class="profile-summary"><div class="profile-avatar">♟</div><div><b id="profileName">Player</b><small>ROOKIE • LEVEL 1</small></div><span class="rank-star">★</span></div><div class="profile-stats" id="profileStats"><div><b>0</b><small>WINS</small></div><div><b>0</b><small>MATCHES</small></div><div><b>—</b><small>WIN RATE</small></div></div></article>
+      </section>
+      <section class="blue-bottom-grid">
+        <article class="blue-panel leaderboard-panel"><div class="panel-title"><div><span class="blue-kicker">TOP PLAYERS</span><h2>Leaderboard</h2></div><span class="panel-icon">🏆</span></div><div class="leader-row"><b class="rank">01</b><span class="leader-avatar">👑</span><span class="leader-name">Arena Champion</span><b>12,450</b></div><div class="leader-row"><b class="rank">02</b><span class="leader-avatar">🦊</span><span class="leader-name">LuckyRoll</span><b>9,820</b></div><div class="leader-row"><b class="rank">03</b><span class="leader-avatar">🐼</span><span class="leader-name">BlueKnight</span><b>8,670</b></div><p class="blue-hint">Demo leaderboard preview. Online rankings will use server data.</p></article>
+        <article class="blue-panel settings-panel"><div class="panel-title"><div><span class="blue-kicker">PERSONALIZE</span><h2>Quick settings</h2></div><span class="panel-icon">⚙</span></div><label class="setting-row">Sound effects <input type="checkbox" checked></label><label class="setting-row">Notifications <input type="checkbox" checked></label><label class="setting-row">Vibration <input type="checkbox"></label><label class="setting-row">Show game tips <input type="checkbox" checked></label></article>
+      </section>
+      <footer class="blue-footer"><span>© 2026 Ludo Arena</span><span>GOOD LUCK. HAVE FUN. <b>✦</b></span></footer>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="js/app.js"></script><script src="js/dashboard.js"></script>
+</body></html>
