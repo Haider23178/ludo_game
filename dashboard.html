@@ -9,31 +9,58 @@
   <div class="blue-shell">
     <header class="blue-topbar">
       <a class="brand" href="dashboard.html"><span class="brand-mark">LA</span><span>LUDO <b>ARENA</b><small>PLAY • COMPETE • WIN</small></span></a>
-      <div class="top-wallet"><span>🪙 <b id="coinBalance">250</b></span><span>💎 <b>100</b></span><button id="addCoinsBtn" aria-label="Rewards">+</button></div>
-      <div class="top-user"><div class="avatar-small">♟</div><div><b id="welcomeName">Player</b><small>ONLINE PLAYER</small></div><button id="logoutBtn" class="logout-mini">↪</button></div>
+      <div class="top-wallet"><span>🪙 <b id="coinBalance">250</b></span><span>💎 <b id="gemBalance">100</b></span><button id="addCoinsBtn" title="Claim daily reward" aria-label="Claim daily reward">+</button></div>
+      <div class="top-actions">
+        <button id="rulesBtn" class="top-pill-btn" type="button" title="Game rules">? Rules</button>
+        <a class="top-pill-btn" href="design/figma-design-system.html" title="UI/UX Design System">🎨 UI Spec</a>
+        <div class="top-user"><div class="avatar-small">♟</div><div><b id="welcomeName">Player</b><small id="sessionBadge">ONLINE PLAYER</small></div><button id="logoutBtn" class="logout-mini" title="Log out" aria-label="Log out">↪</button></div>
+      </div>
     </header>
     <main class="blue-main">
       <section class="hero-blue">
-        <div class="hero-text"><span class="blue-kicker">WELCOME TO YOUR ARENA</span><h1>Ready to make<br><b>your next move?</b></h1><p>Challenge friends, play against the computer, and climb the leaderboard.</p><a href="#playModes" class="primary-blue">LET'S PLAY <span>➜</span></a></div>
+        <div class="hero-text"><span class="blue-kicker">WELCOME TO YOUR ARENA</span><h1>Ready to make<br><b>your next move?</b></h1><p>Challenge friends in Pass &amp; Play, test your strategy against the smart Arena Bot, and earn coins with every match.</p><div class="hero-cta-row"><a href="#playModes" class="primary-blue">LET'S PLAY <span>➜</span></a><button type="button" id="heroRulesBtn" class="secondary-blue">HOW TO PLAY</button></div></div>
         <div class="hero-dice" aria-hidden="true"><div class="glow-ring"></div><div class="big-dice">⚄</div><i class="float-token token-a"></i><i class="float-token token-b"></i><i class="float-token token-c"></i></div>
       </section>
       <section class="section-title" id="playModes"><div><span class="blue-kicker">CHOOSE YOUR GAME</span><h2>Game modes</h2></div><span class="online-count"><i></i> ARENA READY</span></section>
       <section class="blue-mode-grid">
-        <article class="blue-mode-card featured"><div class="mode-symbol">⚡</div><span class="mode-label">INSTANT MATCH</span><h3>Play vs Computer</h3><p>Practice your strategy with the Arena Bot. Great for a quick game.</p><a class="mode-action" href="game.html?mode=computer">PLAY NOW <b>➜</b></a></article>
-        <article class="blue-mode-card"><div class="mode-symbol">👥</div><span class="mode-label">FRIENDS & FAMILY</span><h3>Local Play</h3><p>Play together on this device with 2, 3, or 4 players.</p><a class="mode-action" href="game.html?mode=local">START GAME <b>➜</b></a></article>
-        <article class="blue-mode-card"><div class="mode-symbol">🌐</div><span class="mode-label">ONLINE ARENA</span><h3>Play Online</h3><p>Online matchmaking and private rooms are coming in the server stage.</p><button class="mode-action disabled" type="button" id="onlineInfoBtn">COMING SOON <b>✦</b></button></article>
+        <article class="blue-mode-card featured"><div class="mode-symbol">⚡</div><span class="mode-label">SMART AI MATCH</span><h3>Play vs Computer</h3><p>Face tactical Arena Bots that prioritize captures, safe stars, and home finishes.</p><a class="mode-action" href="game.html?mode=computer">PLAY NOW <b>➜</b></a></article>
+        <article class="blue-mode-card"><div class="mode-symbol">👥</div><span class="mode-label">FRIENDS &amp; FAMILY</span><h3>Local Play</h3><p>Pass &amp; Play together on one device with 2, 3, or 4 players and turn timers.</p><a class="mode-action" href="game.html?mode=local">START GAME <b>➜</b></a></article>
+        <article class="blue-mode-card"><div class="mode-symbol">🌐</div><span class="mode-label">ONLINE ARENA</span><h3>Play Online</h3><p>Real-time room codes and remote multiplayer are planned for the Node/Socket.IO server stage.</p><button class="mode-action disabled" type="button" id="onlineInfoBtn">COMING SOON <b>✦</b></button></article>
       </section>
       <section class="blue-lower-grid">
         <article class="blue-panel setup-panel"><div class="panel-title"><div><span class="blue-kicker">MATCH SETTINGS</span><h2>Choose players</h2></div><span class="panel-icon">🎮</span></div><div class="player-picks"><button class="player-pick" data-players="2"><b>02</b><span>PLAYERS</span><small>DUEL</small></button><button class="player-pick" data-players="3"><b>03</b><span>PLAYERS</span><small>TRIO</small></button><button class="player-pick selected" data-players="4"><b>04</b><span>PLAYERS</span><small>CLASSIC</small></button></div><p id="setupHint" class="blue-hint">4-player classic game selected.</p></article>
-        <article class="blue-panel profile-panel"><div class="panel-title"><div><span class="blue-kicker">PLAYER CARD</span><h2>My profile</h2></div><a href="#profileStats" class="text-link">VIEW</a></div><div class="profile-summary"><div class="profile-avatar">♟</div><div><b id="profileName">Player</b><small>ROOKIE • LEVEL 1</small></div><span class="rank-star">★</span></div><div class="profile-stats" id="profileStats"><div><b>0</b><small>WINS</small></div><div><b>0</b><small>MATCHES</small></div><div><b>—</b><small>WIN RATE</small></div></div></article>
+        <article class="blue-panel profile-panel"><div class="panel-title"><div><span class="blue-kicker">PLAYER CARD</span><h2>My profile</h2></div><span class="text-link" id="capturesBadge">0 CAPTURES</span></div><div class="profile-summary"><div class="profile-avatar">♟</div><div><b id="profileName">Player</b><small id="profileRank">ROOKIE • LEVEL 1</small></div><span class="rank-star">★</span></div><div class="profile-stats" id="profileStats"><div><b id="statWins">0</b><small>WINS</small></div><div><b id="statMatches">0</b><small>MATCHES</small></div><div><b id="statWinRate">—</b><small>WIN RATE</small></div></div></article>
       </section>
       <section class="blue-bottom-grid">
-        <article class="blue-panel leaderboard-panel"><div class="panel-title"><div><span class="blue-kicker">TOP PLAYERS</span><h2>Leaderboard</h2></div><span class="panel-icon">🏆</span></div><div class="leader-row"><b class="rank">01</b><span class="leader-avatar">👑</span><span class="leader-name">Arena Champion</span><b>12,450</b></div><div class="leader-row"><b class="rank">02</b><span class="leader-avatar">🦊</span><span class="leader-name">LuckyRoll</span><b>9,820</b></div><div class="leader-row"><b class="rank">03</b><span class="leader-avatar">🐼</span><span class="leader-name">BlueKnight</span><b>8,670</b></div><p class="blue-hint">Demo leaderboard preview. Online rankings will use server data.</p></article>
-        <article class="blue-panel settings-panel"><div class="panel-title"><div><span class="blue-kicker">PERSONALIZE</span><h2>Quick settings</h2></div><span class="panel-icon">⚙</span></div><label class="setting-row">Sound effects <input type="checkbox" checked></label><label class="setting-row">Notifications <input type="checkbox" checked></label><label class="setting-row">Vibration <input type="checkbox"></label><label class="setting-row">Show game tips <input type="checkbox" checked></label></article>
+        <article class="blue-panel leaderboard-panel"><div class="panel-title"><div><span class="blue-kicker">TOP PLAYERS</span><h2>Leaderboard</h2></div><span class="panel-icon">🏆</span></div><div id="leaderboardList"></div><p class="blue-hint">Live local ranking combines your coins and match wins with demo rivals.</p></article>
+        <article class="blue-panel settings-panel"><div class="panel-title"><div><span class="blue-kicker">PERSONALIZE</span><h2>Quick settings</h2></div><span class="panel-icon">⚙</span></div><label class="setting-row">Sound effects <input type="checkbox" id="setSound" checked></label><label class="setting-row">Notifications <input type="checkbox" id="setNotif" checked></label><label class="setting-row">Vibration <input type="checkbox" id="setVibration"></label><label class="setting-row">Show game tips <input type="checkbox" id="setTips" checked></label><label class="setting-row">Turn timer <select id="setTimer" class="setting-select"><option value="10">10 sec</option><option value="15">15 sec</option><option value="0">Off</option></select></label></article>
       </section>
-      <footer class="blue-footer"><span>© 2026 Ludo Arena</span><span>GOOD LUCK. HAVE FUN. <b>✦</b></span></footer>
+      <section class="blue-panel history-panel" id="historyPanel">
+        <div class="panel-title"><div><span class="blue-kicker">RECENT ACTIVITY</span><h2>Match history</h2></div><span class="panel-icon">📜</span></div>
+        <div id="matchHistoryList" class="history-list"><p class="blue-hint">No matches played yet. Start a match to record your stats!</p></div>
+      </section>
+      <footer class="blue-footer"><span>© 2026 Ludo Arena • SDLC Stage 6</span><span><a href="design/figma-design-system.html">UI/UX Design Spec</a> · GOOD LUCK. HAVE FUN. <b>✦</b></span></footer>
     </main>
   </div>
+
+  <!-- Rules Modal -->
+  <div class="modal-backdrop" id="rulesModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
+      <div class="modal-head">
+        <div><span class="blue-kicker">LUDO ARENA GUIDE</span><h2 id="rulesTitle">Official Rules &amp; Mechanics</h2></div>
+        <button type="button" class="modal-close" id="closeRulesBtn" aria-label="Close rules">✕</button>
+      </div>
+      <div class="modal-body rules-grid">
+        <div class="rule-item"><b>1. Deploying Tokens</b><p>Roll a <b>6</b> to move a token out of your Home Base onto your colored start square.</p></div>
+        <div class="rule-item"><b>2. Clockwise Track (56 Steps)</b><p>Travel 51 squares around the outer cross, turn into your 5-square colored Home Lane, and land on the Center Home with an <b>exact roll</b>.</p></div>
+        <div class="rule-item"><b>3. Captures &amp; Safe Stars (★)</b><p>Landing on an opponent on a regular square sends them back to base and grants a <b>bonus roll</b>. Tokens on <b>★ safe squares</b> or colored starts cannot be captured.</p></div>
+        <div class="rule-item"><b>4. Bonus Rolls &amp; Three-6s Rule</b><p>Earn an extra roll by rolling a <b>6</b>, capturing a rival, or reaching Center Home. Rolling <b>three 6s in a row</b> forfeits your turn!</p></div>
+        <div class="rule-item"><b>5. Turn Timer &amp; Arena Bot</b><p>If a local player doesn't act before the countdown hits 0, <b>Arena Bot</b> takes over that seat for the match.</p></div>
+        <div class="rule-item"><b>6. Rewards</b><p>Earn <b>+150 Coins &amp; +5 Gems</b> for every victory, or <b>+30 Coins</b> for completing a match. Claim <b>+100 Coins</b> daily with the <b>+</b> button!</p></div>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="js/app.js"></script><script src="js/dashboard.js"></script>
+  <script src="js/storage.js"></script><script src="js/app.js"></script><script src="js/dashboard.js"></script>
 </body></html>

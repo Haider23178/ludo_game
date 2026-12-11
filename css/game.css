@@ -247,10 +247,21 @@ body.game-body{
     content:'★';
     color:#777e80;
     font-size:clamp(7px,2.5vw,17px);
+    position:relative;
+    z-index:1;
 }
 
+.cell.start-red{background:#ffd7d4}
+.cell.start-red:after{color:#d82714}
+.cell.start-green{background:#d4f9df}
+.cell.start-green:after{color:#0b9c38}
+.cell.start-yellow{background:#fff4be}
+.cell.start-yellow:after{color:#b89000}
+.cell.start-blue{background:#d1efff}
+.cell.start-blue:after{color:#0678c4}
+
 .cell.lane-red{background:#ed3025}
-.cell.lane-green{background:#c5cf00e9}
+.cell.lane-green{background:#12c44d}
 .cell.lane-yellow{background:#f2d000}
 .cell.lane-blue{background:#00a1ec}
 
@@ -629,3 +640,64 @@ body.game-body{
 /* Stage 5: turn clock and Arena Bot takeover indicator */
 .turn-clock{width:100%;padding:8px 10px 7px;border:1px solid #2a5d99;border-radius:9px;background:linear-gradient(100deg,#0b3676,#082654);display:grid;grid-template-columns:auto 1fr;align-items:center;gap:5px 12px}
 .clock-copy{display:flex;align-items:center;gap:8px;min-width:96px}.clock-copy>span{font-size:8px;letter-spacing:1px;color:#a9c8ed;font-weight:800}.clock-copy>b{font:700 17px 'Space Grotesk';color:#fff}.clock-track{height:7px;border-radius:20px;background:#031a3d;overflow:hidden;border:1px solid #42669b}.clock-track span{display:block;width:100%;height:100%;border-radius:20px;background:linear-gradient(90deg,#24e4a2,#ffd54f);transition:width .25s linear}.turn-clock.warning .clock-copy>b{color:#ff6969}.turn-clock.warning .clock-track span{background:linear-gradient(90deg,#ffb13b,#ff4d63)}.turn-clock small{grid-column:1/-1;color:#89add8;font-size:8px}.seat.bot-seat .seat-info:after{content:'ARENA BOT';font-size:7px;color:#ffe17a;letter-spacing:.7px;font-weight:900}.seat.bot-seat .avatar{border-color:#4de3ff}
+
+/* Stage 6: Token stacks, animations, tips, modals, and victory celebration */
+.top-icon-group{display:flex;align-items:center;gap:6px}
+.settings-btn{cursor:pointer;transition:transform .15s,background .15s}
+.settings-btn:hover{transform:scale(1.06);background:#fff}
+
+.board-wrap{position:relative}
+.fx-overlay{position:absolute;inset:0;pointer-events:none;display:grid;place-items:center;z-index:20;overflow:hidden}
+.fx-callout{padding:9px 18px;border-radius:30px;background:rgba(6,24,63,.92);border:2px solid #ffd34d;color:#ffd34d;font:800 14px 'Space Grotesk',sans-serif;letter-spacing:1px;box-shadow:0 8px 25px rgba(0,0,0,.5);animation:calloutPop 1.05s cubic-bezier(.22,.8,.36,1) forwards}
+@keyframes calloutPop{0%{opacity:0;transform:scale(.6) translateY(12px)}20%{opacity:1;transform:scale(1.08) translateY(0)}80%{opacity:1;transform:scale(1) translateY(-8px)}100%{opacity:0;transform:scale(.95) translateY(-20px)}}
+
+.token-stack{position:absolute;inset:0;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:1px;z-index:5;pointer-events:none}
+.token-stack .token{pointer-events:auto;position:relative}
+.token-stack.multi .token{width:46%!important;height:46%!important;font-size:7px!important;border-width:1.5px!important}
+
+.token.hopping{animation:tokenHop .16s ease-out;transform:scale(1.18);z-index:12}
+@keyframes tokenHop{0%{transform:scale(.95) translateY(0)}50%{transform:scale(1.24) translateY(-5px)}100%{transform:scale(1.12) translateY(0)}}
+
+.ludo-board.shake{animation:boardShake .32s ease-in-out}
+@keyframes boardShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}50%{transform:translateX(4px)}75%{transform:translateX(-2px)}}
+
+.dice-button{display:grid;place-items:center;transition:transform .15s,box-shadow .15s}
+.dice-button.ready:not(:disabled){box-shadow:0 3px 0 #8c9bb3,0 0 0 3px rgba(255,219,94,.45),0 0 18px rgba(32,201,255,.55);animation:dicePulse 1.5s infinite}
+@keyframes dicePulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+.dice-button.rolling #diceFace{display:inline-block;animation:diceTumble .28s linear infinite}
+@keyframes diceTumble{0%{transform:rotate(0deg) scale(1)}50%{transform:rotate(180deg) scale(1.14)}100%{transform:rotate(360deg) scale(1)}}
+
+.tip-banner{margin:0;padding:6px 10px;border-radius:7px;background:rgba(32,201,255,.1);border:1px solid rgba(72,213,255,.28);color:#9ee3ff;font-size:10px;text-align:center}
+.tip-banner[hidden]{display:none}
+
+.gmodal-backdrop{position:fixed;inset:0;background:rgba(3,11,30,.82);backdrop-filter:blur(6px);display:grid;place-items:center;padding:18px;z-index:60}
+.gmodal-backdrop[hidden]{display:none}
+.gmodal-card{width:min(440px,100%);border:1px solid #2b67a8;border-radius:18px;background:linear-gradient(160deg,#0c3373,#071d46);padding:20px;box-shadow:0 24px 60px rgba(0,0,0,.65);position:relative;overflow:hidden}
+.gmodal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.gmodal-head h2{margin:0;font:700 18px 'Space Grotesk',sans-serif}
+.gmodal-close{width:32px;height:32px;border-radius:8px;border:1px solid #2f69a5;background:#0a2a5e;color:#fff;cursor:pointer}
+.gmodal-list{display:grid;gap:4px}
+.gset-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #1a477c;font-size:12px;color:#d6e9ff;margin:0}
+.gset-row:last-child{border:0}
+.gset-row input{width:17px;height:17px;accent-color:#20caff}
+.gset-row select{background:#092554;color:#fff;border:1px solid #2d64a1;border-radius:6px;padding:4px 8px;font-size:11px}
+.gmodal-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.gbtn{padding:11px 14px;border-radius:10px;font:700 12px 'DM Sans',sans-serif;text-align:center;text-decoration:none;cursor:pointer;border:1px solid transparent}
+.gbtn-primary{background:linear-gradient(90deg,#20d2ff,#078fe7);color:#042044}
+.gbtn-secondary{background:#0a295d;border-color:#2e67a3;color:#d8ecff}
+.rules-bullets{margin:0;padding-left:18px;display:grid;gap:8px;font-size:12px;line-height:1.5;color:#cfe3fc}
+.rules-bullets b{color:#69dcff}
+.rules-bullets code{background:#082048;padding:1px 5px;border-radius:4px;color:#ffd34d}
+
+.victory-card{text-align:center;padding-top:26px}
+.victory-trophy{font-size:46px;line-height:1;margin-bottom:8px;animation:trophyBounce 1s ease-in-out infinite alternate}
+@keyframes trophyBounce{from{transform:translateY(0)}to{transform:translateY(-6px)}}
+.victory-kicker{font-size:9px;letter-spacing:2px;color:#69dcff;font-weight:800}
+.victory-card h2{font:700 26px 'Space Grotesk',sans-serif;margin:6px 0 4px;color:#ffd34d}
+.victory-sub{margin:0 0 16px;font-size:12px;color:#c3dcf8}
+.victory-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;background:#08224f;border:1px solid #1f528d;border-radius:12px;padding:12px 8px}
+.victory-stats b{display:block;font:700 17px 'Space Grotesk',sans-serif;color:#fff}
+.victory-stats small{font-size:8px;letter-spacing:1px;color:#8cb4e0}
+.confetti-burst{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.confetti-piece{position:absolute;top:-10px;width:8px;height:12px;border-radius:2px;animation:confettiFall 2.2s linear infinite}
+@keyframes confettiFall{0%{transform:translateY(0) rotate(0deg);opacity:1}100%{transform:translateY(340px) rotate(360deg);opacity:0}}

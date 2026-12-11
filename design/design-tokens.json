@@ -1,0 +1,60 @@
+{
+  "$schema": "https://tr.designtokens.org/format/",
+  "meta": {
+    "project": "Ludo Arena",
+    "version": "6.0.0",
+    "description": "Figma-compatible Design Tokens for Ludo Arena (Auth, Lobby Dashboard, and 15x15 Game Board)"
+  },
+  "color": {
+    "auth": {
+      "bg": { "value": "#090812", "type": "color" },
+      "panel": { "value": "#121020", "type": "color" },
+      "gold": { "value": "#f2c66d", "type": "color" },
+      "purple": { "value": "#9b6cff", "type": "color" },
+      "text": { "value": "#f7f4ff", "type": "color" },
+      "muted": { "value": "#aaa4bd", "type": "color" }
+    },
+    "arena": {
+      "bgDeep": { "value": "#041436", "type": "color" },
+      "bgPanel": { "value": "#0a2b65", "type": "color" },
+      "bgPanelAlt": { "value": "#0c367b", "type": "color" },
+      "cyan": { "value": "#20c9ff", "type": "color" },
+      "cyanDeep": { "value": "#078ee4", "type": "color" },
+      "gold": { "value": "#ffd34d", "type": "color" },
+      "textMuted": { "value": "#a8c2e8", "type": "color" },
+      "success": { "value": "#2ee58b", "type": "color" },
+      "danger": { "value": "#ff4d63", "type": "color" }
+    },
+    "factions": {
+      "red": { "value": "#e52d1c", "type": "color" },
+      "green": { "value": "#12c44d", "type": "color" },
+      "yellow": { "value": "#f2ca00", "type": "color" },
+      "blue": { "value": "#009be9", "type": "color" },
+      "boardSurface": { "value": "#f7f7f2", "type": "color" },
+      "cellBorder": { "value": "#343b40", "type": "color" }
+    }
+  },
+  "typography": {
+    "fontDisplay": { "value": "Space Grotesk", "type": "fontFamilies" },
+    "fontBody": { "value": "DM Sans", "type": "fontFamilies" },
+    "scale": {
+      "hero": { "value": "42px", "type": "fontSizes" },
+      "h2": { "value": "20px", "type": "fontSizes" },
+      "cardTitle": { "value": "17px", "type": "fontSizes" },
+      "body": { "value": "12px", "type": "fontSizes" },
+      "kicker": { "value": "9px", "type": "fontSizes" }
+    }
+  },
+  "radius": {
+    "card": { "value": "14px", "type": "borderRadius" },
+    "hero": { "value": "20px", "type": "borderRadius" },
+    "board": { "value": "17px", "type": "borderRadius" },
+    "button": { "value": "10px", "type": "borderRadius" },
+    "pill": { "value": "9999px", "type": "borderRadius" }
+  },
+  "breakpoints": {
+    "mobile": { "value": "380px", "type": "dimension" },
+    "tablet": { "value": "760px", "type": "dimension" },
+    "desktop": { "value": "1160px", "type": "dimension" }
+  }
+}

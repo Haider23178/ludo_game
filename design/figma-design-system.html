@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ludo Arena | Figma UI/UX Design System &amp; Wireframes</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap">
+  <style>
+    :root {
+      --canvas: #0e1320;
+      --frame: #141c2e;
+      --border: #253352;
+      --text: #eef4ff;
+      --muted: #98aecf;
+      --cyan: #20c9ff;
+      --gold: #ffd34d;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'DM Sans', sans-serif;
+      background: radial-gradient(circle at 15% 10%, rgba(32,201,255,.08), transparent 35%), var(--canvas);
+      color: var(--text);
+      padding: 28px 20px 60px;
+    }
+    .page { max-width: 1180px; margin: 0 auto; display: grid; gap: 28px; }
+    .header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
+      padding: 24px 28px; border: 1px solid var(--border); border-radius: 18px; background: var(--frame);
+    }
+    .kicker { font-size: 10px; font-weight: 800; letter-spacing: 2px; color: var(--cyan); text-transform: uppercase; }
+    h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; margin: 4px 0 8px; }
+    h1 { font-size: 30px; }
+    h2 { font-size: 20px; }
+    p.sub { margin: 0; color: var(--muted); font-size: 13px; max-width: 680px; line-height: 1.6; }
+    .nav-pills { display: flex; gap: 10px; flex-wrap: wrap; }
+    .pill {
+      padding: 10px 16px; border-radius: 10px; border: 1px solid #2e5d96; background: #0a2a5e;
+      color: #fff; text-decoration: none; font-size: 12px; font-weight: 700;
+    }
+    .pill.primary { background: linear-gradient(90deg, #20d2ff, #078fe7); color: #042147; border: 0; }
+    .frame {
+      padding: 24px; border: 1px solid var(--border); border-radius: 18px; background: var(--frame);
+    }
+    .frame-tag {
+      display: inline-block; padding: 3px 9px; border-radius: 6px; background: rgba(32,201,255,.12);
+      border: 1px solid rgba(32,201,255,.3); color: var(--cyan); font-size: 10px; font-weight: 700; margin-bottom: 10px;
+    }
+    .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin-top: 14px; }
+    .swatch { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: #0b111d; }
+    .swatch-box { height: 68px; }
+    .swatch-meta { padding: 10px; font-size: 11px; }
+    .swatch-meta b { display: block; font-size: 12px; margin-bottom: 2px; }
+    .swatch-meta code { color: var(--muted); font-size: 11px; }
+    .type-grid { display: grid; gap: 12px; margin-top: 14px; }
+    .type-row {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+      padding: 14px 16px; border: 1px solid var(--border); border-radius: 12px; background: #0b111d;
+    }
+    .type-meta { color: var(--muted); font-size: 11px; }
+    .flow {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 16px;
+    }
+    .flow-node {
+      flex: 1 1 170px; padding: 16px; border-radius: 14px; border: 1px solid #2b5993;
+      background: linear-gradient(155deg, #0b2e67, #081e46);
+    }
+    .flow-node small { color: var(--gold); font-size: 10px; font-weight: 800; letter-spacing: 1px; }
+    .flow-node b { display: block; margin: 6px 0 4px; font-family: 'Space Grotesk', sans-serif; font-size: 15px; }
+    .flow-node p { margin: 0; font-size: 11px; color: #b7d2f2; line-height: 1.45; }
+    .arrow { font-size: 20px; color: var(--cyan); font-weight: 900; }
+    .comp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 14px; }
+    .comp-box {
+      padding: 18px; border-radius: 14px; border: 1px dashed #37517a; background: #0a1428;
+      display: grid; gap: 12px; align-content: start;
+    }
+    .comp-box label { font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .demo-btn { padding: 10px 16px; border-radius: 9px; font-weight: 700; font-size: 12px; border: 0; }
+    .demo-btn.gold { background: linear-gradient(100deg, #e8bd67, #f6d990); color: #21172a; }
+    .demo-btn.cyan { background: linear-gradient(90deg, #20d2ff, #078fe7); color: #042147; }
+    .demo-btn.ghost { background: rgba(255,255,255,.05); border: 1px solid #35588c; color: #eef4ff; }
+    .token-row { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+    .tok {
+      width: 34px; height: 34px; border-radius: 50%; border: 2px solid #fff; display: grid; place-items: center;
+      font-weight: 900; font-size: 11px; color: #fff; box-shadow: 0 3px 8px rgba(0,0,0,.5);
+    }
+    .tok.r { background: radial-gradient(circle at 35% 25%, #ff997f, #d82714 65%, #87170f); }
+    .tok.g { background: radial-gradient(circle at 35% 25%, #c2ff8a, #16b52c 65%, #087a24); }
+    .tok.y { background: radial-gradient(circle at 35% 25%, #fff49b, #d7a900 65%, #8b6500); color: #533d00; }
+    .tok.b { background: radial-gradient(circle at 35% 25%, #9beaff, #0879e6 65%, #064a9a); }
+    .tok.sel { outline: 3px solid #ffd34d; outline-offset: 2px; }
+    .wireframes { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-top: 14px; }
+    .wf {
+      border: 1px solid #2b4a7a; border-radius: 14px; padding: 14px; background: #081224;
+      display: grid; gap: 8px;
+    }
+    .wf-head { font-family: 'Space Grotesk', sans-serif; font-size: 13px; color: var(--gold); }
+    .wf-screen {
+      border: 1px solid #203961; border-radius: 10px; padding: 10px; background: #0c1b36;
+      display: grid; gap: 6px; min-height: 170px; align-content: start;
+    }
+    .wf-bar { height: 14px; border-radius: 4px; background: #193768; }
+    .wf-hero { height: 42px; border-radius: 6px; background: linear-gradient(90deg, #0d4b94, #092c63); border: 1px solid #2b75b8; }
+    .wf-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+    .wf-card { height: 38px; border-radius: 5px; background: #112d5e; border: 1px solid #255895; }
+    .wf-board {
+      width: 110px; height: 110px; margin: 4px auto; border: 2px solid var(--gold); border-radius: 8px;
+      display: grid; grid-template-columns: 40% 20% 40%; grid-template-rows: 40% 20% 40%; overflow: hidden; background: #f7f7f2;
+    }
+    .wf-b-r { background: #e52d1c; }
+    .wf-b-g { background: #12c44d; }
+    .wf-b-b { background: #009be9; }
+    .wf-b-y { background: #f2ca00; }
+    .wf-b-c { background: conic-gradient(#12c44d 0 25%, #f2ca00 0 50%, #009be9 0 75%, #e52d1c 0); }
+    @media (max-width: 720px) { .arrow { display: none; } }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="header">
+      <div>
+        <span class="kicker">SDLC Phase 4 · Figma UI/UX Design Artifact</span>
+        <h1>Ludo Arena — Design System &amp; Wireframes</h1>
+        <p class="sub">Visual specification, Figma design tokens (<code>design-tokens.json</code>), user flow, component states, and responsive wireframes for Ludo Arena.</p>
+      </div>
+      <div class="nav-pills">
+        <a class="pill" href="../index.html">Welcome Screen</a>
+        <a class="pill" href="../dashboard.html">Lobby Dashboard</a>
+        <a class="pill primary" href="../game.html?mode=computer&players=4">Launch Game →</a>
+      </div>
+    </header>
+
+    <section class="frame">
+      <span class="frame-tag">01 · USER FLOW &amp; NAVIGATION ARCHITECTURE</span>
+      <h2>End-to-End Screen Flow</h2>
+      <div class="flow">
+        <div class="flow-node">
+          <small>SCREEN 01</small>
+          <b>Welcome (index.html)</b>
+          <p>Brand intro, Signup CTA, Login CTA, and 1-click Guest Demo entry.</p>
+        </div>
+        <span class="arrow">→</span>
+        <div class="flow-node">
+          <small>SCREEN 02 / 03</small>
+          <b>Auth (login / signup)</b>
+          <p>Validated forms, password visibility toggle, localStorage demo session.</p>
+        </div>
+        <span class="arrow">→</span>
+        <div class="flow-node">
+          <small>SCREEN 04</small>
+          <b>Lobby (dashboard.html)</b>
+          <p>Mode cards, 2/3/4 player picker, live profile stats, daily bonus, leaderboard, settings.</p>
+        </div>
+        <span class="arrow">→</span>
+        <div class="flow-node">
+          <small>SCREEN 05</small>
+          <b>Arena (game.html)</b>
+          <p>15×15 board, animated dice, hopping tokens, 10s turn timer, Arena Bot &amp; victory modal.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="frame">
+      <span class="frame-tag">02 · COLOR SYSTEM &amp; ACCESSIBILITY</span>
+      <h2>Design Tokens &amp; Faction Palettes</h2>
+      <div class="swatches">
+        <div class="swatch"><div class="swatch-box" style="background:#061b46"></div><div class="swatch-meta"><b>Arena Deep Blue</b><code>#061B46</code></div></div>
+        <div class="swatch"><div class="swatch-box" style="background:#0a2b65"></div><div class="swatch-meta"><b>Panel Navy</b><code>#0A2B65</code></div></div>
+        <div class="swatch"><div class="swatch-box" style="background:#20c9ff"></div><div class="swatch-meta"><b>Electric Cyan</b><code>#20C9FF</code></div></div>
+        <div class="swatch"><div class="swatch-box" style="background:#ffd34d"></div><div class="swatch-meta"><b>Reward Gold</b><code>#FFD34D</code></div></div>
+        <div class="swatch"><div class="swatch-box" style="background:#e52d1c"></div><div class="swatch-meta"><b>Ruby (Red)</b><code>#E52D1C</code></div></div>
+        <div class="swatch"><div class="swatch-box" style="background:#12c44d"></div><div class="swatch-meta"><b>Jade (Green)</b><code>#12C44D</code></div></div>
+        <div class="swatch"><div class="swatch-box" style="background:#f2ca00"></div><div class="swatch-meta"><b>Amber (Yellow)</b><code>#F2CA00</code></div></div>
+        <div class="swatch"><div class="swatch-box" style="background:#009be9"></div><div class="swatch-meta"><b>Azure (Blue)</b><code>#009BE9</code></div></div>
+      </div>
+    </section>
+
+    <section class="frame">
+      <span class="frame-tag">03 · TYPOGRAPHY &amp; COMPONENT KIT</span>
+      <h2>Fonts &amp; Interactive Components</h2>
+      <div class="type-grid">
+        <div class="type-row">
+          <div style="font:700 28px 'Space Grotesk'">Space Grotesk Bold — Display &amp; Headings</div>
+          <div class="type-meta">Weights: 500 / 600 / 700 · Tight tracking (-1.5px on Hero)</div>
+        </div>
+        <div class="type-row">
+          <div style="font:500 15px 'DM Sans'">DM Sans Medium — Body Copy, Controls, Status Strips &amp; Rules</div>
+          <div class="type-meta">Weights: 400 / 500 / 600 / 700 / 800 · High legibility on mobile</div>
+        </div>
+      </div>
+      <div class="comp-grid">
+        <div class="comp-box">
+          <label>Buttons &amp; Actions</label>
+          <div class="btn-row">
+            <span class="demo-btn gold">Auth Primary</span>
+            <span class="demo-btn cyan">Arena CTA</span>
+            <span class="demo-btn ghost">Secondary</span>
+          </div>
+        </div>
+        <div class="comp-box">
+          <label>Token States (Default vs Selectable Glow)</label>
+          <div class="token-row">
+            <span class="tok r">1</span>
+            <span class="tok g">2</span>
+            <span class="tok y">3</span>
+            <span class="tok b sel">4</span>
+          </div>
+        </div>
+        <div class="comp-box">
+          <label>Dice &amp; Turn Clock States</label>
+          <div style="display:flex;align-items:center;gap:12px">
+            <div style="width:46px;height:46px;border-radius:10px;background:#fff;color:#17233b;display:grid;place-items:center;font-size:30px;box-shadow:0 0 0 3px rgba(255,219,94,.55)">⚅</div>
+            <div style="flex:1">
+              <div style="font-size:11px;color:#ffd34d;font-weight:700;margin-bottom:4px">TURN TIMER · 7s</div>
+              <div style="height:7px;border-radius:99px;background:#041638;overflow:hidden"><div style="width:70%;height:100%;background:linear-gradient(90deg,#24e4a2,#ffd54f)"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="frame">
+      <span class="frame-tag">04 · SCREEN WIREFRAMES &amp; 15×15 BOARD ANATOMY</span>
+      <h2>Responsive Screen Blueprints</h2>
+      <div class="wireframes">
+        <div class="wf">
+          <div class="wf-head">1. Welcome &amp; Auth Shell</div>
+          <div class="wf-screen">
+            <div class="wf-bar" style="width:55%"></div>
+            <div class="wf-hero"></div>
+            <div class="wf-bar" style="width:85%"></div>
+            <div class="wf-bar" style="width:100%;height:24px;background:#e8bd67"></div>
+            <div class="wf-bar" style="width:100%;height:24px"></div>
+          </div>
+        </div>
+        <div class="wf">
+          <div class="wf-head">2. Lobby Dashboard</div>
+          <div class="wf-screen">
+            <div class="wf-bar"></div>
+            <div class="wf-hero"></div>
+            <div class="wf-grid"><div class="wf-card"></div><div class="wf-card"></div><div class="wf-card"></div></div>
+            <div class="wf-grid" style="grid-template-columns:1fr 1fr"><div class="wf-card"></div><div class="wf-card"></div></div>
+          </div>
+        </div>
+        <div class="wf">
+          <div class="wf-head">3. Game Board (15×15 Grid)</div>
+          <div class="wf-screen">
+            <div class="wf-bar"></div>
+            <div class="wf-board">
+              <div class="wf-b-r"></div><div></div><div class="wf-b-g"></div>
+              <div></div><div class="wf-b-c"></div><div></div>
+              <div class="wf-b-b"></div><div></div><div class="wf-b-y"></div>
+            </div>
+            <div class="wf-bar" style="height:18px"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

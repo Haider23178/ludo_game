@@ -1,34 +1,134 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Ludo Arena | Play</title>
-<link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/game.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ludo Arena | Play</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/game.css">
 </head>
 <body class="game-body">
   <main class="mobile-game">
     <header class="arena-top">
-      <a href="dashboard.html" class="mini-brand">LA <b>LUDO ARENA</b></a>
-      <div class="wallet-mini"><span>🪙</span><b id="coinBalance">10K</b><span class="gem">💎</span><b>100</b></div>
-      <button class="settings-btn" aria-label="Settings">⚙</button>
+      <a href="dashboard.html" class="mini-brand" title="Back to Lobby">← LA <b>LUDO ARENA</b></a>
+      <div class="wallet-mini"><span>🪙</span><b id="coinBalance">250</b><span class="gem">💎</span><b id="gemBalance">100</b></div>
+      <div class="top-icon-group">
+        <button id="gameRulesBtn" class="settings-btn" type="button" title="Game rules" aria-label="Game rules">?</button>
+        <button id="gameSettingsBtn" class="settings-btn" type="button" title="Match settings" aria-label="Match settings">⚙</button>
+      </div>
     </header>
+
     <div class="match-toolbar">
-      <span class="online-tag"><i></i> LOCAL MATCH</span>
+      <span class="online-tag" id="modeBadge"><i></i> LOCAL MATCH</span>
       <label for="playerCount">PLAYERS</label>
-      <select id="playerCount"><option value="2">2</option><option value="3">3</option><option value="4" selected>4</option></select>
-      <button id="newGameBtn" class="reset-btn" title="New game">↻</button>
+      <select id="playerCount">
+        <option value="2">2</option>
+        <option value="3">3</option>
+        <option value="4" selected>4</option>
+      </select>
+      <button id="newGameBtn" class="reset-btn" type="button" title="Restart match" aria-label="Restart match">↻</button>
     </div>
+
     <section class="seat-row top-seats" id="seatTop"></section>
-    <section class="board-wrap"><div id="ludoBoard" class="ludo-board" aria-label="Ludo board"></div></section>
+
+    <section class="board-wrap">
+      <div id="ludoBoard" class="ludo-board" aria-label="Ludo board"></div>
+      <div id="fxOverlay" class="fx-overlay" aria-hidden="true"></div>
+    </section>
+
     <section class="bottom-zone">
-      <button id="rollBtn" class="dice-button" aria-label="Roll dice"><span id="diceFace">⚄</span></button>
+      <button id="rollBtn" class="dice-button ready" type="button" aria-label="Roll dice (Space or Enter)">
+        <span id="diceFace">⚄</span>
+      </button>
       <section class="seat-row bottom-seats" id="seatBottom"></section>
     </section>
-    <div class="turn-clock"><div class="clock-copy"><span>TURN TIMER</span><b><span id="timerValue">10</span>s</b></div><div class="clock-track"><span id="timerBar"></span></div><small id="takeoverLabel">10 seconds per turn · Arena Bot takeover if time expires</small></div>
-    <div class="status-strip"><span id="turnDot" class="turn-dot red"></span><b id="turnName">Ruby</b><span id="turnStatus">Roll the dice</span><span id="diceHint">TAP DICE</span></div>
+
+    <div class="turn-clock" id="turnClock">
+      <div class="clock-copy"><span>TURN TIMER</span><b id="timerValue">10s</b></div>
+      <div class="clock-track"><span id="timerBar"></span></div>
+      <small id="takeoverLabel">10 seconds per turn · Arena Bot takeover if time expires</small>
+    </div>
+
+    <div class="status-strip">
+      <span id="turnDot" class="turn-dot red"></span>
+      <b id="turnName">Ruby</b>
+      <span id="turnStatus">Roll the dice</span>
+      <span id="diceHint">TAP DICE</span>
+    </div>
+
     <p id="gameMessage" class="game-message" aria-live="polite">Ruby's turn. Roll the dice!</p>
+    <p id="tipBanner" class="tip-banner" hidden></p>
+
     <div class="sr-only"><span id="playerCountLabel"></span><div id="playerList"></div></div>
   </main>
+
+  <!-- In-Game Settings Modal -->
+  <div class="gmodal-backdrop" id="gameSettingsModal" hidden>
+    <div class="gmodal-card" role="dialog" aria-modal="true" aria-labelledby="gsetTitle">
+      <div class="gmodal-head">
+        <h2 id="gsetTitle">Match Settings</h2>
+        <button type="button" class="gmodal-close" id="closeSettingsBtn" aria-label="Close">✕</button>
+      </div>
+      <div class="gmodal-list">
+        <label class="gset-row">Sound effects <input type="checkbox" id="gSetSound"></label>
+        <label class="gset-row">Vibration <input type="checkbox" id="gSetVibration"></label>
+        <label class="gset-row">Show game tips <input type="checkbox" id="gSetTips"></label>
+        <label class="gset-row">Auto-move single option <input type="checkbox" id="gSetAutoMove"></label>
+        <label class="gset-row">Turn timer
+          <select id="gSetTimer">
+            <option value="10">10 sec</option>
+            <option value="15">15 sec</option>
+            <option value="0">Off</option>
+          </select>
+        </label>
+      </div>
+      <div class="gmodal-actions">
+        <button type="button" class="gbtn gbtn-secondary" id="modalRestartBtn">Restart Match</button>
+        <a class="gbtn gbtn-primary" href="dashboard.html">Back to Lobby</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- In-Game Rules Modal -->
+  <div class="gmodal-backdrop" id="gameRulesModal" hidden>
+    <div class="gmodal-card" role="dialog" aria-modal="true" aria-labelledby="grulesTitle">
+      <div class="gmodal-head">
+        <h2 id="grulesTitle">How to Play Ludo Arena</h2>
+        <button type="button" class="gmodal-close" id="closeGameRulesBtn" aria-label="Close">✕</button>
+      </div>
+      <ul class="rules-bullets">
+        <li><b>Roll 6 to Deploy:</b> Tap the dice (or press <code>Space</code>) to roll. A <b>6</b> brings a token out of your base.</li>
+        <li><b>Extra Rolls:</b> Rolling a <b>6</b>, capturing an opponent, or reaching the Center Home grants a bonus turn.</li>
+        <li><b>Three 6s Penalty:</b> Rolling three <b>6</b>s in a row forfeits your turn automatically.</li>
+        <li><b>Safe Squares (★):</b> Tokens on colored start squares and ★ stars cannot be captured.</li>
+        <li><b>Exact Finish:</b> You need the exact roll to enter the Center Home triangle.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Victory Modal -->
+  <div class="gmodal-backdrop" id="victoryModal" hidden>
+    <div class="gmodal-card victory-card" role="dialog" aria-modal="true" aria-labelledby="victoryTitle">
+      <div class="confetti-burst" id="confettiBurst" aria-hidden="true"></div>
+      <div class="victory-trophy">🏆</div>
+      <span class="victory-kicker">MATCH COMPLETE</span>
+      <h2 id="victoryTitle">Ruby Wins!</h2>
+      <p id="victorySub" class="victory-sub">All 4 tokens reached the Center Home.</p>
+      <div class="victory-stats">
+        <div><b id="vCaptures">0</b><small>CAPTURES</small></div>
+        <div><b id="vTurns">0</b><small>TURNS</small></div>
+        <div><b id="vReward">+150 🪙</b><small>REWARD</small></div>
+      </div>
+      <div class="gmodal-actions">
+        <button type="button" class="gbtn gbtn-primary" id="playAgainBtn">Play Again ↻</button>
+        <a class="gbtn gbtn-secondary" href="dashboard.html">Lobby</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/ludo-engine.js"></script>
   <script src="js/game.js"></script>
 </body>
 </html>

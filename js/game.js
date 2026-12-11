@@ -1,164 +1,698 @@
-const COLORS = [
-  {id:'red',name:'Ruby',start:0,home:[[1,1],[1,4],[4,1],[4,4]],lane:[[7,1],[7,2],[7,3],[7,4],[7,5]]},
-  {id:'green',name:'Jade',start:13,home:[[1,10],[1,13],[4,10],[4,13]],lane:[[1,7],[2,7],[3,7],[4,7],[5,7]]},
-  {id:'yellow',name:'Amber',start:26,home:[[10,10],[10,13],[13,10],[13,13]],lane:[[7,13],[7,12],[7,11],[7,10],[7,9]]},
-  {id:'blue',name:'Azure',start:39,home:[[10,1],[10,4],[13,1],[13,4]],lane:[[13,7],[12,7],[11,7],[10,7],[9,7]]}
-];
-const TRACK = [[6,1],[6,2],[6,3],[6,4],[6,5],[5,6],[4,6],[3,6],[2,6],[1,6],[0,6],[0,7],[0,8],[1,8],[2,8],[3,8],[4,8],[5,8],[6,9],[6,10],[6,11],[6,12],[6,13],[6,14],[7,14],[8,14],[8,13],[8,12],[8,11],[8,10],[8,9],[9,8],[10,8],[11,8],[12,8],[13,8],[14,8],[14,7],[14,6],[13,6],[12,6],[11,6],[10,6],[9,6],[8,5],[8,4],[8,3],[8,2],[8,1],[8,0],[7,0],[6,0]];
-const SAFE = [0,8,13,21,26,34,39,47];
-const board = document.getElementById('ludoBoard');
-const diceFace = document.getElementById('diceFace');
-const rollBtn = document.getElementById('rollBtn');
-const message = document.getElementById('gameMessage');
-let playerCount=Number(new URLSearchParams(location.search).get('players'))||Number(localStorage.getItem('ludoArenaPlayerCount'))||4, current=0, dice=null, rolling=false, winner=null;
-let players=[];
-let cells={};
-let turnSeconds=10, turnInterval=null, botThinking=false;
+(function () {
+  'use strict';
 
-function setupPlayers(){
-  players=COLORS.slice(0,playerCount).map(c=>({...c,tokens:[-1,-1,-1,-1],finished:0,bot:false}));
-  // In 2-player mode use opposite seats; in 3-player mode use first three seats.
-  if(playerCount===2) players=[{...COLORS[0],tokens:[-1,-1,-1,-1],finished:0,bot:false},{...COLORS[2],tokens:[-1,-1,-1,-1],finished:0,bot:false}];
-  const computerMode=new URLSearchParams(location.search).get('mode')==='computer';
-  if(computerMode)players.slice(1).forEach(p=>p.bot=true);
-  current=0;dice=null;winner=null;rolling=false;botThinking=false;
-  if(turnInterval)clearInterval(turnInterval);
-}
-function cellKey(r,c){return `${r}-${c}`}
-function makeCell(r,c,cls=''){
-  const el=document.createElement('div');el.className='cell '+cls;el.style.gridRow=r+1;el.style.gridColumn=c+1;board.appendChild(el);cells[cellKey(r,c)]=el;return el;
-}
-function buildBoard(){
-  board.innerHTML='';cells={};
-  for(let r=0;r<15;r++)for(let c=0;c<15;c++)makeCell(r,c);
-  TRACK.forEach(([r,c],i)=>{let el=cells[cellKey(r,c)];el.classList.add('track');if(SAFE.includes(i))el.classList.add('safe');});
-  COLORS.forEach(color=>{
-    color.lane.forEach(([r,c])=>cells[cellKey(r,c)].classList.add('lane-'+color.id));
-    const base=document.createElement('div');base.className='base '+color.id;
-    const inner=document.createElement('div');inner.className='base-inner';
-    color.home.forEach((pos)=>{const spot=document.createElement('div');spot.className='home-spot';spot.dataset.home=`${color.id}:${color.home.indexOf(pos)}`;inner.appendChild(spot);});
-    base.appendChild(inner);board.appendChild(base);
-  });
-  const center=document.createElement('div');center.className='center-home';board.appendChild(center);
-  renderTokens();
-}
-function tokenPosition(player,progress){
-  if(progress===-1)return null;
-  if(progress>=52)return null;
-  if(progress>=47)return player.lane[progress-47];
-  return TRACK[(player.start+progress)%52];
-}
-function renderTokens(){
-  document.querySelectorAll('.home-spot').forEach(s=>s.innerHTML='');
-  Object.values(cells).forEach(c=>{c.querySelectorAll('.token-stack').forEach(x=>x.remove());});
-  players.forEach((p,pi)=>{
-    p.tokens.forEach((progress,ti)=>{
-      const token=document.createElement('button');token.className=`token ${p.id}`;token.textContent=ti+1;token.title=`${p.name} token ${ti+1}`;
-      const isMovable=dice!==null && pi===current && !p.bot && !botThinking && canMove(p,progress,dice) && !winner;
-      if(isMovable)token.classList.add('selectable');
-      token.disabled=!isMovable;
-      token.addEventListener('click',()=>moveToken(pi,ti));
-      if(progress===-1){
-        const spot=document.querySelector(`.home-spot[data-home="${p.id}:${ti}"]`);if(spot)spot.appendChild(token);
-      }else if(progress>=52){
-        // Finished tokens are displayed in the centre home.
-        const center=document.querySelector('.center-home');token.style.width='22%';token.style.height='22%';center.appendChild(token);
-      }else{
-        const [r,c]=tokenPosition(p,progress);const cell=cells[cellKey(r,c)];
-        let stack=cell.querySelector('.token-stack');if(!stack){stack=document.createElement('div');stack.className='token-stack';cell.appendChild(stack);}stack.appendChild(token);
-      }
-    });
-  });
-  updatePanels();
-}
-function canMove(p,progress,roll){
-  if(progress===-1)return roll===6;
-  return progress+roll<=52;
-}
-function rollDice(){
-  if(rolling||winner||dice!==null||botThinking||players[current]?.bot)return;
-  rolling=true;rollBtn.disabled=true;let ticks=0;
-  const timer=setInterval(()=>{diceFace.textContent=['⚀','⚁','⚂','⚃','⚄','⚅'][Math.floor(Math.random()*6)];ticks++;if(ticks>=10){clearInterval(timer);dice=1+Math.floor(Math.random()*6);diceFace.textContent=['','⚀','⚁','⚂','⚃','⚄','⚅'][dice];rolling=false;const p=players[current];const moves=p.tokens.some(t=>canMove(p,t,dice));if(!moves){const rolled=dice;message.textContent=`${p.name} rolled ${rolled}. No valid move — turn passes.`;setTimeout(()=>endTurn(true),1100);}else{message.textContent=`${p.name} rolled ${dice}. Choose a glowing token.`;renderTokens();rollBtn.disabled=true;}}},75);
-}
-function moveToken(pi,ti){
-  if(pi!==current||dice===null||winner||(players[pi]?.bot&&!botThinking))return;
-  const p=players[pi],old=p.tokens[ti];if(!canMove(p,old,dice))return;
-  if(old===-1)p.tokens[ti]=0;else p.tokens[ti]=old+dice;
-  const now=p.tokens[ti];
-  // Capture only on the shared outer track, never on safe squares.
-  if(now>=0&&now<47){
-    const abs=(p.start+now)%52;
-    if(!SAFE.includes(abs)){
-      players.forEach((op,oi)=>{if(oi===pi)return;op.tokens=op.tokens.map(v=>{if(v>=0&&v<47&&(op.start+v)%52===abs){message.textContent=`${p.name} captured ${op.name}'s token!`;return -1;}return v;});});
+  const Engine = window.LudoEngine;
+  const Storage = window.LudoStorage;
+  const Audio = window.LudoAudio;
+
+  const DICE_GLYPHS = ['', '⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+  const TIPS = [
+    'Tip: Roll a 6 to bring a token out of your Home Base.',
+    'Tip: Tokens on ★ star squares and colored start squares cannot be captured!',
+    'Tip: Capturing an opponent or reaching Center Home grants a bonus roll.',
+    'Tip: Rolling three 6s in a row forfeits your turn.',
+    'Tip: Press Space or Enter anytime to roll the dice on your turn.'
+  ];
+
+  const board = document.getElementById('ludoBoard');
+  const diceFace = document.getElementById('diceFace');
+  const rollBtn = document.getElementById('rollBtn');
+  const message = document.getElementById('gameMessage');
+  const fxOverlay = document.getElementById('fxOverlay');
+  const playerCountSelect = document.getElementById('playerCount');
+
+  const params = new URLSearchParams(location.search);
+  const computerMode = params.get('mode') === 'computer';
+  let playerCount = Number(params.get('players')) || Storage.getPlayerCount() || 4;
+  if (![2, 3, 4].includes(playerCount)) playerCount = 4;
+
+  let state = null;
+  let cells = {};
+  let rolling = false;
+  let animating = false;
+  let botThinking = false;
+  let turnSeconds = 10;
+  let turnInterval = null;
+  let botTimeout = null;
+  let visualOverride = null;
+  let matchRecorded = false;
+  let tipIndex = 0;
+
+  function cellKey(r, c) {
+    return `${r}-${c}`;
+  }
+
+  function refreshWalletHeader() {
+    const stats = Storage.getStats();
+    const coinEl = document.getElementById('coinBalance');
+    const gemEl = document.getElementById('gemBalance');
+    if (coinEl) coinEl.textContent = stats.coins.toLocaleString();
+    if (gemEl) gemEl.textContent = stats.gems.toLocaleString();
+  }
+
+  function updateModeBadge() {
+    const badge = document.getElementById('modeBadge');
+    if (badge) {
+      badge.innerHTML = computerMode ? '<i></i> VS COMPUTER' : '<i></i> LOCAL PASS &amp; PLAY';
     }
   }
-  if(p.tokens[ti]===52){p.finished++;} // exact finish after the fifth home-lane square
-  if(p.tokens.every(v=>v===52)){winner=p;if(turnInterval)clearInterval(turnInterval);message.textContent=`🏆 ${p.name} wins the match!`;dice=null;renderTokens();rollBtn.disabled=true;document.getElementById('turnStatus').textContent='MATCH WINNER';return;}
-  const extra=dice===6;botThinking=false;dice=null;renderTokens();
-  if(extra){message.textContent=`${p.name} rolled a 6 — roll again!`;rollBtn.disabled=!!p.bot;document.getElementById('diceHint').textContent='EXTRA TURN';startTurnTimer();}
-  else endTurn(true);
-}
-function endTurn(showMessage=true){
-  dice=null;botThinking=false;current=(current+1)%players.length;rollBtn.disabled=!!players[current].bot;diceFace.textContent='⚄';document.getElementById('diceHint').textContent='TAP DICE';
-  if(showMessage)message.textContent=players[current].bot?`${players[current].name} is controlled by Arena Bot.`:`${players[current].name}'s turn. Roll the dice!`;
-  renderTokens();startTurnTimer();
-}
 
-function updateTurnClock(){
-  const value=document.getElementById('timerValue'),bar=document.getElementById('timerBar'),clock=document.querySelector('.turn-clock');
-  if(value)value.textContent=String(turnSeconds);if(bar)bar.style.width=`${turnSeconds*10}%`;if(clock)clock.classList.toggle('warning',turnSeconds<=3);
-}
-function startTurnTimer(){
-  if(turnInterval)clearInterval(turnInterval);turnSeconds=10;updateTurnClock();
-  if(winner)return;
-  turnInterval=setInterval(()=>{turnSeconds--;updateTurnClock();if(turnSeconds<=0){clearInterval(turnInterval);turnInterval=null;if(!players[current].bot){players[current].bot=true;message.textContent=`${players[current].name} did not respond. Arena Bot has taken over this seat.`;const label=document.getElementById('takeoverLabel');if(label)label.textContent=`${players[current].name} is now controlled by Arena Bot for the rest of this match.`;renderTokens();}cpuTakeover();}},1000);
-  if(players[current]?.bot){rollBtn.disabled=true;setTimeout(()=>{if(players[current]?.bot&&!winner&&turnSeconds>0)cpuTakeover();},850);}
-}
-function cpuTakeover(){
-  if(botThinking||winner)return;botThinking=true;if(turnInterval){clearInterval(turnInterval);turnInterval=null;}
-  rollBtn.disabled=true;document.getElementById('diceHint').textContent='BOT TURN';message.textContent=`Arena Bot is playing for ${players[current].name}…`;
-  const p=players[current];const rolled=1+Math.floor(Math.random()*6);dice=rolled;diceFace.textContent=['','⚀','⚁','⚂','⚃','⚄','⚅'][rolled];
-  const choices=p.tokens.map((progress,index)=>canMove(p,progress,rolled)?index:-1).filter(index=>index>=0);
-  setTimeout(()=>{
-    if(!choices.length){dice=null;botThinking=false;message.textContent=`${p.name} has no valid move. Arena Bot passes the turn.`;endTurn(true);return;}
-    const tokenIndex=choices[Math.floor(Math.random()*choices.length)];moveToken(current,tokenIndex);
-  },650);
-}
-function renderSeats(){
-  const top=document.getElementById('seatTop'),bottom=document.getElementById('seatBottom');
-  const orderTop=['blue','yellow'],orderBottom=['red','green'];
-  function seatMarkup(id){
-    const pl=players.find(x=>x.id===id);
-    if(!pl)return `<div class="seat inactive"></div>`;
-    const active=players.indexOf(pl)===current&&!winner;
-    const avatar={red:'👩🏻',green:'👨🏻',yellow:'👨🏼',blue:'👩🏼'}[id];
-    const count=pl.tokens.filter(t=>t===52).length;
-    return `<div class="seat ${id} ${active?'active':''} ${pl.bot?'bot-seat':''}"><div class="avatar">${avatar}</div><div class="seat-info"><b>${pl.name}</b><small>🪙 10K · ${count}/4</small></div></div>`;
+  function updateTipBanner() {
+    const banner = document.getElementById('tipBanner');
+    if (!banner) return;
+    const settings = Storage.getSettings();
+    if (!settings.showTips) {
+      banner.hidden = true;
+      return;
+    }
+    banner.hidden = false;
+    banner.textContent = TIPS[tipIndex % TIPS.length];
+    tipIndex += 1;
   }
-  top.innerHTML=orderTop.map(seatMarkup).join('');
-  bottom.innerHTML=orderBottom.map(seatMarkup).join('');
-  if(players.length===2){
-    top.innerHTML=seatMarkup('yellow')+seatMarkup('blue');
-    bottom.innerHTML=seatMarkup('red')+`<div class="seat inactive"></div>`;
+
+  function showCallout(text) {
+    if (!fxOverlay) return;
+    const el = document.createElement('div');
+    el.className = 'fx-callout';
+    el.textContent = text;
+    fxOverlay.innerHTML = '';
+    fxOverlay.appendChild(el);
+    setTimeout(() => {
+      if (el.parentNode === fxOverlay) fxOverlay.removeChild(el);
+    }, 1050);
   }
-  if(players.length===3){
-    top.innerHTML=seatMarkup('blue')+seatMarkup('yellow');
-    bottom.innerHTML=seatMarkup('red')+seatMarkup('green');
-    const greenSeat=bottom.lastElementChild;if(greenSeat&&!players.some(x=>x.id==='green'))greenSeat.classList.add('inactive');
+
+  function buildBoard() {
+    board.innerHTML = '';
+    cells = {};
+
+    for (let r = 0; r < 15; r++) {
+      for (let c = 0; c < 15; c++) {
+        const el = document.createElement('div');
+        el.className = 'cell';
+        el.style.gridRow = r + 1;
+        el.style.gridColumn = c + 1;
+        board.appendChild(el);
+        cells[cellKey(r, c)] = el;
+      }
+    }
+
+    Engine.TRACK.forEach(([r, c], i) => {
+      const el = cells[cellKey(r, c)];
+      el.classList.add('track');
+      if (Engine.SAFE.includes(i)) el.classList.add('safe');
+      if (Engine.START_SQUARES[i]) el.classList.add(`start-${Engine.START_SQUARES[i]}`);
+    });
+
+    Engine.COLORS.forEach(color => {
+      color.lane.forEach(([r, c]) => {
+        cells[cellKey(r, c)].classList.add(`lane-${color.id}`);
+      });
+
+      const base = document.createElement('div');
+      base.className = `base ${color.id}`;
+      const inner = document.createElement('div');
+      inner.className = 'base-inner';
+
+      color.home.forEach((_, idx) => {
+        const spot = document.createElement('div');
+        spot.className = 'home-spot';
+        spot.dataset.home = `${color.id}:${idx}`;
+        inner.appendChild(spot);
+      });
+
+      base.appendChild(inner);
+      board.appendChild(base);
+    });
+
+    const center = document.createElement('div');
+    center.className = 'center-home';
+    board.appendChild(center);
+
+    renderTokens();
   }
-}
-function updatePanels(){
-  const p=players[current];document.getElementById('turnName').textContent=p.name;document.getElementById('turnDot').className=`turn-dot ${p.id}`;
-  document.getElementById('turnStatus').textContent=winner?'Match complete':(dice===null?'Roll the dice':'Select a token');
-  document.getElementById('playerCountLabel').textContent=`${players.length} IN MATCH`;
-  document.getElementById('playerList').innerHTML=players.map((pl,i)=>`<div>${pl.name}</div>`).join('');
-  renderSeats();
-}
-function newGame(){
-  playerCount=Number(document.getElementById('playerCount').value);setupPlayers();buildBoard();diceFace.textContent='⚄';rollBtn.disabled=false;document.getElementById('diceHint').textContent='TAP TO ROLL';message.textContent=`${players[0].name}'s turn. Roll the dice!`;startTurnTimer();
-}
-rollBtn.addEventListener('click',rollDice);
-document.getElementById('newGameBtn').addEventListener('click',newGame);
-document.getElementById('playerCount').addEventListener('change',newGame);
-document.getElementById('playerCount').value=String(playerCount);
-newGame();
+
+  function renderTokens() {
+    document.querySelectorAll('.home-spot').forEach(s => { s.innerHTML = ''; });
+    Object.values(cells).forEach(c => {
+      c.querySelectorAll('.token-stack').forEach(x => x.remove());
+    });
+    const center = document.querySelector('.center-home');
+    if (center) center.innerHTML = '';
+
+    const currentPlayer = state.players[state.current];
+
+    state.players.forEach((p, pi) => {
+      p.tokens.forEach((actualProgress, ti) => {
+        const isOverridden = visualOverride && visualOverride.pi === pi && visualOverride.ti === ti;
+        const progress = isOverridden ? visualOverride.progress : actualProgress;
+
+        const token = document.createElement('button');
+        token.type = 'button';
+        token.className = `token ${p.id}`;
+        token.textContent = ti + 1;
+        token.title = `${p.displayName} token ${ti + 1}`;
+        token.setAttribute('aria-label', `${p.displayName} token ${ti + 1}`);
+
+        if (isOverridden) {
+          token.classList.add('hopping');
+        }
+
+        const isMovable = (
+          !animating &&
+          !rolling &&
+          !state.matchOver &&
+          state.dice !== null &&
+          pi === state.current &&
+          !p.bot &&
+          !botThinking &&
+          Engine.canMove(p, actualProgress, state.dice)
+        );
+
+        if (isMovable) token.classList.add('selectable');
+        token.disabled = !isMovable;
+        token.addEventListener('click', () => handleTokenSelection(pi, ti));
+
+        if (progress === -1) {
+          const spot = document.querySelector(`.home-spot[data-home="${p.id}:${ti}"]`);
+          if (spot) spot.appendChild(token);
+        } else if (progress >= Engine.FINISH_PROGRESS) {
+          if (center) {
+            token.style.width = '22%';
+            token.style.height = '22%';
+            center.appendChild(token);
+          }
+        } else {
+          const pos = Engine.tokenPosition(p, progress);
+          if (pos) {
+            const cell = cells[cellKey(pos[0], pos[1])];
+            let stack = cell.querySelector('.token-stack');
+            if (!stack) {
+              stack = document.createElement('div');
+              stack.className = 'token-stack';
+              cell.appendChild(stack);
+            }
+            stack.appendChild(token);
+            if (stack.children.length > 1) stack.classList.add('multi');
+          }
+        }
+      });
+    });
+
+    updatePanels();
+    rollBtn.classList.toggle(
+      'ready',
+      !rolling && !animating && !state.matchOver && state.dice === null && !currentPlayer.bot
+    );
+  }
+
+  function renderSeats() {
+    const top = document.getElementById('seatTop');
+    const bottom = document.getElementById('seatBottom');
+    const avatars = { red: '👩🏻', green: '👨🏻', yellow: '👨🏼', blue: '👩🏼' };
+
+    function seatMarkup(id) {
+      const pl = state.players.find(x => x.id === id);
+      if (!pl) return '<div class="seat inactive"></div>';
+      const active = state.players.indexOf(pl) === state.current && !state.matchOver;
+      const count = pl.tokens.filter(t => t === Engine.FINISH_PROGRESS).length;
+      return `
+        <div class="seat ${id} ${active ? 'active' : ''} ${pl.bot ? 'bot-seat' : ''}">
+          <div class="avatar">${avatars[id]}</div>
+          <div class="seat-info">
+            <b>${pl.displayName}</b>
+            <small>★ ${count}/4 · ⚔ ${pl.captures}</small>
+          </div>
+        </div>`;
+    }
+
+    if (state.players.length === 2) {
+      top.innerHTML = seatMarkup('yellow') + seatMarkup('blue');
+      bottom.innerHTML = seatMarkup('red') + '<div class="seat inactive"></div>';
+    } else if (state.players.length === 3) {
+      top.innerHTML = seatMarkup('blue') + seatMarkup('yellow');
+      bottom.innerHTML = seatMarkup('red') + seatMarkup('green');
+    } else {
+      top.innerHTML = seatMarkup('blue') + seatMarkup('yellow');
+      bottom.innerHTML = seatMarkup('red') + seatMarkup('green');
+    }
+  }
+
+  function updatePanels() {
+    const p = state.players[state.current];
+    document.getElementById('turnName').textContent = p.displayName;
+    document.getElementById('turnDot').className = `turn-dot ${p.id}`;
+    document.getElementById('turnStatus').textContent = state.matchOver
+      ? 'Match complete'
+      : (state.dice === null ? 'Roll the dice' : 'Select a token');
+    document.getElementById('playerCountLabel').textContent = `${state.players.length} IN MATCH`;
+    document.getElementById('playerList').innerHTML = state.players.map(pl => `<div>${pl.displayName}</div>`).join('');
+    renderSeats();
+  }
+
+  function clearTimers() {
+    if (turnInterval) {
+      clearInterval(turnInterval);
+      turnInterval = null;
+    }
+    if (botTimeout) {
+      clearTimeout(botTimeout);
+      botTimeout = null;
+    }
+  }
+
+  function updateTurnClock(configuredMax) {
+    const value = document.getElementById('timerValue');
+    const bar = document.getElementById('timerBar');
+    const clock = document.getElementById('turnClock');
+    const label = document.getElementById('takeoverLabel');
+
+    if (configuredMax <= 0) {
+      if (value) value.textContent = 'OFF';
+      if (bar) bar.style.width = '100%';
+      if (clock) clock.classList.remove('warning');
+      if (label) label.textContent = 'Turn timer is disabled in settings.';
+      return;
+    }
+
+    if (value) value.textContent = `${turnSeconds}s`;
+    if (bar) bar.style.width = `${Math.max(0, (turnSeconds / configuredMax) * 100)}%`;
+    if (clock) clock.classList.toggle('warning', turnSeconds <= 3);
+    if (label) {
+      label.textContent = `${configuredMax}s per turn · Arena Bot takeover if time expires`;
+    }
+  }
+
+  function startTurnTimer() {
+    clearTimers();
+    if (state.matchOver) return;
+
+    const settings = Storage.getSettings();
+    const maxSec = Number(settings.turnTimerSeconds);
+    turnSeconds = maxSec > 0 ? maxSec : 0;
+    updateTurnClock(maxSec);
+
+    const p = state.players[state.current];
+    if (p.bot) {
+      rollBtn.disabled = true;
+      botTimeout = setTimeout(() => {
+        if (state.players[state.current]?.bot && !state.matchOver) {
+          runBotTurn();
+        }
+      }, 650);
+      return;
+    }
+
+    rollBtn.disabled = state.dice !== null;
+
+    if (maxSec > 0) {
+      turnInterval = setInterval(() => {
+        if (rolling || animating || state.matchOver) return;
+        turnSeconds -= 1;
+        updateTurnClock(maxSec);
+        if (turnSeconds <= 3 && turnSeconds > 0) {
+          Audio.playWarning();
+        }
+        if (turnSeconds <= 0) {
+          clearTimers();
+          if (!p.bot) {
+            p.bot = true;
+            p.displayName = `${p.name} Bot`;
+            message.textContent = `${p.name} timed out — Arena Bot took over this seat!`;
+            showCallout('BOT TAKEOVER');
+            renderTokens();
+          }
+          runBotTurn();
+        }
+      }, 1000);
+    }
+  }
+
+  function rollAnimatedDice(onLanded) {
+    rolling = true;
+    rollBtn.disabled = true;
+    rollBtn.classList.add('rolling');
+    let ticks = 0;
+
+    const timer = setInterval(() => {
+      diceFace.textContent = DICE_GLYPHS[1 + Math.floor(Math.random() * 6)];
+      Audio.playDiceTick();
+      ticks += 1;
+      if (ticks >= 9) {
+        clearInterval(timer);
+        rolling = false;
+        rollBtn.classList.remove('rolling');
+        const rolled = 1 + Math.floor(Math.random() * 6);
+        diceFace.textContent = DICE_GLYPHS[rolled];
+        Audio.playDiceLand(rolled);
+        onLanded(rolled);
+      }
+    }, 65);
+  }
+
+  function handleHumanRoll() {
+    if (rolling || animating || state.matchOver || state.dice !== null || botThinking) return;
+    if (state.players[state.current]?.bot) return;
+
+    rollAnimatedDice(rolled => {
+      const p = state.players[state.current];
+      const res = Engine.applyRoll(state, rolled);
+
+      if (res.threeSixesPenalty) {
+        Audio.playPenalty();
+        showCallout('TRIPLE 6! PASS');
+        message.textContent = `${p.displayName} rolled three 6s in a row! Turn forfeited.`;
+        clearTimers();
+        setTimeout(() => {
+          Engine.advanceTurn(state);
+          onTurnChanged();
+        }, 1150);
+        return;
+      }
+
+      if (res.autoPass) {
+        message.textContent = `${p.displayName} rolled ${rolled}. No valid move — passing turn.`;
+        clearTimers();
+        setTimeout(() => {
+          Engine.advanceTurn(state);
+          onTurnChanged();
+        }, 950);
+        return;
+      }
+
+      message.textContent = `${p.displayName} rolled ${rolled}. Choose a glowing token!`;
+      document.getElementById('diceHint').textContent = 'PICK TOKEN';
+      renderTokens();
+
+      if (Storage.getSettings().autoMoveSingle && res.validMoves.length === 1) {
+        setTimeout(() => {
+          if (!animating && state.dice !== null && !state.players[state.current]?.bot) {
+            handleTokenSelection(state.current, res.validMoves[0]);
+          }
+        }, 360);
+      }
+    });
+  }
+
+  function handleTokenSelection(pi, ti) {
+    if (animating || rolling || state.matchOver) return;
+    if (pi !== state.current || state.dice === null) return;
+    if (state.players[pi]?.bot && !botThinking) return;
+
+    const player = state.players[pi];
+    const oldProgress = player.tokens[ti];
+    if (!Engine.canMove(player, oldProgress, state.dice)) return;
+
+    const newProgress = oldProgress === -1 ? 0 : oldProgress + state.dice;
+    const path = Engine.getStepPath(oldProgress, newProgress);
+
+    animating = true;
+    clearTimers();
+    rollBtn.disabled = true;
+
+    let stepIdx = 0;
+    function stepNext() {
+      if (stepIdx < path.length) {
+        visualOverride = { pi, ti, progress: path[stepIdx] };
+        Audio.playHop(stepIdx);
+        renderTokens();
+        stepIdx += 1;
+        setTimeout(stepNext, path.length === 1 ? 150 : 105);
+      } else {
+        visualOverride = null;
+        animating = false;
+        finalizeMove(pi, ti);
+      }
+    }
+
+    stepNext();
+  }
+
+  function finalizeMove(pi, ti) {
+    const p = state.players[pi];
+    const res = Engine.executeMove(state, ti);
+    if (!res.ok) {
+      renderTokens();
+      return;
+    }
+
+    if (res.captured.length > 0) {
+      Audio.playCapture();
+      board.classList.add('shake');
+      setTimeout(() => board.classList.remove('shake'), 350);
+      showCallout('CAPTURE! +ROLL');
+      const victims = res.captured.map(c => c.playerName).join(', ');
+      message.textContent = `${p.displayName} captured ${victoms}! Bonus turn earned!`;
+    } else if (res.reachedFinish && !res.won) {
+      Audio.playHome();
+      showCallout('HOME! +ROLL');
+      message.textContent = `${p.displayName} reached Center Home! Bonus turn earned!`;
+    } else if (res.landedSafe) {
+      Audio.playSafe();
+      message.textContent = `${p.displayName} landed safely on a ★ square.`;
+    }
+
+    renderTokens();
+
+    if (res.won) {
+      handleMatchVictory(p);
+      return;
+    }
+
+    botThinking = false;
+    if (res.bonusTurn) {
+      if (!res.captured.length && !res.reachedFinish) {
+        message.textContent = `${p.displayName} rolled a 6 — bonus turn!`;
+      }
+      document.getElementById('diceHint').textContent = 'EXTRA TURN';
+      rollBtn.disabled = Boolean(p.bot);
+      startTurnTimer();
+    } else {
+      onTurnChanged();
+    }
+  }
+
+  function onTurnChanged() {
+    botThinking = false;
+    const next = state.players[state.current];
+    diceFace.textContent = '⚄';
+    document.getElementById('diceHint').textContent = next.bot ? 'BOT TURN' : 'TAP DICE';
+    message.textContent = next.bot
+      ? `${next.displayName} is thinking…`
+      : `${next.displayName}'s turn. Roll the dice!`;
+    rollBtn.disabled = Boolean(next.bot);
+    updateTipBanner();
+    renderTokens();
+    startTurnTimer();
+  }
+
+  function runBotTurn() {
+    if (botThinking || animating || rolling || state.matchOver) return;
+    botThinking = true;
+    clearTimers();
+    rollBtn.disabled = true;
+    document.getElementById('diceHint').textContent = 'BOT TURN';
+    const p = state.players[state.current];
+    message.textContent = `${p.displayName} is rolling…`;
+
+    rollAnimatedDice(rolled => {
+      const res = Engine.applyRoll(state, rolled);
+
+      if (res.threeSixesPenalty) {
+        Audio.playPenalty();
+        showCallout('TRIPLE 6! PASS');
+        message.textContent = `${p.displayName} rolled three 6s! Turn forfeited.`;
+        setTimeout(() => {
+          botThinking = false;
+          Engine.advanceTurn(state);
+          onTurnChanged();
+        }, 1050);
+        return;
+      }
+
+      if (res.autoPass) {
+        message.textContent = `${p.displayName} rolled ${rolled}. No valid moves.`;
+        setTimeout(() => {
+          botThinking = false;
+          Engine.advanceTurn(state);
+          onTurnChanged();
+        }, 900);
+        return;
+      }
+
+      const bestToken = Engine.chooseBestMove(state, res.validMoves);
+      message.textContent = `${p.displayName} rolled ${rolled} and moves token ${bestToken + 1}.`;
+      setTimeout(() => {
+        handleTokenSelection(state.current, bestToken);
+      }, 450);
+    });
+  }
+
+  function spawnConfetti() {
+    const container = document.getElementById('confettiBurst');
+    if (!container) return;
+    container.innerHTML = '';
+    const colors = ['#ff5146', '#27e66e', '#ffdc27', '#37b8ff', '#ffd34d', '#ffffff'];
+    for (let i = 0; i < 28; i++) {
+      const piece = document.createElement('span');
+      piece.className = 'confetti-piece';
+      piece.style.left = `${Math.random() * 100}%`;
+      piece.style.background = colors[i % colors.length];
+      piece.style.animationDelay = `${Math.random() * 1.4}s`;
+      piece.style.animationDuration = `${1.6 + Math.random() * 1.4}s`;
+      container.appendChild(piece);
+    }
+  }
+
+  function handleMatchVictory(winnerPlayer) {
+    clearTimers();
+    botThinking = false;
+    rollBtn.disabled = true;
+    Audio.playWin();
+    document.getElementById('turnStatus').textContent = 'MATCH WINNER';
+    document.getElementById('diceHint').textContent = 'FINISHED';
+    message.textContent = `🏆 ${winnerPlayer.displayName} wins the match!`;
+
+    const humanWon = !winnerPlayer.bot && state.players.indexOf(winnerPlayer) === 0;
+    const humanCaptures = state.players[0].captures;
+    let rewardText = '+30 🪙';
+
+    if (!matchRecorded) {
+      matchRecorded = true;
+      const outcome = Storage.recordMatchResult({
+        won: humanWon,
+        captures: humanCaptures,
+        mode: computerMode ? 'computer' : 'local',
+        playerCount: state.players.length,
+        winnerName: winnerPlayer.displayName,
+        turns: state.turnCount
+      });
+      rewardText = outcome.gemReward > 0
+        ? `+${outcome.coinReward} 🪙 +${outcome.gemReward} 💎`
+        : `+${outcome.coinReward} 🪙`;
+      refreshWalletHeader();
+    }
+
+    document.getElementById('victoryTitle').textContent = `${winnerPlayer.displayName} Wins!`;
+    document.getElementById('victorySub').textContent = `${winnerPlayer.name} completed all 4 tokens in ${state.turnCount} rolls.`;
+    document.getElementById('vCaptures').textContent = String(winnerPlayer.captures);
+    document.getElementById('vTurns').textContent = String(state.turnCount);
+    document.getElementById('vReward').textContent = rewardText;
+
+    spawnConfetti();
+    document.getElementById('victoryModal').hidden = false;
+  }
+
+  function initModals() {
+    const settingsModal = document.getElementById('gameSettingsModal');
+    const rulesModal = document.getElementById('gameRulesModal');
+    const victoryModal = document.getElementById('victoryModal');
+
+    function syncSettingsUI() {
+      const s = Storage.getSettings();
+      document.getElementById('gSetSound').checked = s.soundEffects;
+      document.getElementById('gSetVibration').checked = s.vibration;
+      document.getElementById('gSetTips').checked = s.showTips;
+      document.getElementById('gSetAutoMove').checked = s.autoMoveSingle;
+      document.getElementById('gSetTimer').value = String(s.turnTimerSeconds);
+    }
+
+    document.getElementById('gameSettingsBtn')?.addEventListener('click', () => {
+      syncSettingsUI();
+      settingsModal.hidden = false;
+    });
+    document.getElementById('closeSettingsBtn')?.addEventListener('click', () => {
+      settingsModal.hidden = true;
+    });
+    settingsModal?.addEventListener('click', e => {
+      if (e.target === settingsModal) settingsModal.hidden = true;
+    });
+
+    document.getElementById('gSetSound')?.addEventListener('change', e => {
+      Storage.saveSettings({ soundEffects: e.target.checked });
+    });
+    document.getElementById('gSetVibration')?.addEventListener('change', e => {
+      Storage.saveSettings({ vibration: e.target.checked });
+    });
+    document.getElementById('gSetTips')?.addEventListener('change', e => {
+      Storage.saveSettings({ showTips: e.target.checked });
+      updateTipBanner();
+    });
+    document.getElementById('gSetAutoMove')?.addEventListener('change', e => {
+      Storage.saveSettings({ autoMoveSingle: e.target.checked });
+    });
+    document.getElementById('gSetTimer')?.addEventListener('change', e => {
+      Storage.saveSettings({ turnTimerSeconds: Number(e.target.value) });
+      startTurnTimer();
+    });
+
+    document.getElementById('gameRulesBtn')?.addEventListener('click', () => {
+      rulesModal.hidden = false;
+    });
+    document.getElementById('closeGameRulesBtn')?.addEventListener('click', () => {
+      rulesModal.hidden = true;
+    });
+    rulesModal?.addEventListener('click', e => {
+      if (e.target === rulesModal) rulesModal.hidden = true;
+    });
+
+    document.getElementById('modalRestartBtn')?.addEventListener('click', () => {
+      settingsModal.hidden = true;
+      newGame();
+    });
+    document.getElementById('playAgainBtn')?.addEventListener('click', () => {
+      victoryModal.hidden = true;
+      newGame();
+    });
+  }
+
+  function newGame() {
+    clearTimers();
+    rolling = false;
+    animating = false;
+    botThinking = false;
+    visualOverride = null;
+    matchRecorded = false;
+
+    playerCount = Number(playerCountSelect.value);
+    Storage.setPlayerCount(playerCount);
+    const session = Storage.getSession();
+
+    state = Engine.createMatchState({
+      playerCount,
+      computerMode,
+      humanName: session?.username || 'Player'
+    });
+
+    document.getElementById('victoryModal').hidden = true;
+    buildBoard();
+    diceFace.textContent = '⚄';
+    rollBtn.disabled = false;
+    document.getElementById('diceHint').textContent = 'TAP TO ROLL';
+    message.textContent = `${state.players[0].displayName}'s turn. Roll the dice!`;
+    updateModeBadge();
+    refreshWalletHeader();
+    updateTipBanner();
+    startTurnTimer();
+  }
+
+  rollBtn.addEventListener('click', handleHumanRoll);
+  document.getElementById('newGameBtn').addEventListener('click', newGame);
+  playerCountSelect.addEventListener('change', newGame);
+
+  document.addEventListener('keydown', e => {
+    if (e.code === 'Space' || e.code === 'Enter') {
+      const anyModalOpen = !document.getElementById('gameSettingsModal').hidden ||
+        !document.getElementById('gameRulesModal').hidden ||
+        !document.getElementById('victoryModal').hidden;
+      if (!anyModalOpen && document.activeElement?.tagName !== 'SELECT') {
+        e.preventDefault();
+        handleHumanRoll();
+      }
+    }
+  });
+
+  playerCountSelect.value = String(playerCount);
+  initModals();
+  newGame();
+}());
